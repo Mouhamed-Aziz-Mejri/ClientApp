@@ -7,3 +7,5 @@ wwwroot/uploads/
 *.db  
 *.log  
 node_modules/ 
+# Local environment variables
+.env
