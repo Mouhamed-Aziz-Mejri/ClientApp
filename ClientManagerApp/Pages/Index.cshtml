@@ -1,0 +1,619 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+    .dashboard-container {
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Hero Section */
+    .dashboard-hero {
+        background: white;
+        border-radius: 20px;
+        padding: 3rem 2.5rem;
+        margin-bottom: 2.5rem;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .dashboard-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    }
+
+    .hero-title {
+        font-family: 'Clash Display', sans-serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.75rem;
+        letter-spacing: -0.02em;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .hero-title i {
+        color: #667eea;
+        font-size: 2.5rem;
+    }
+
+    .hero-subtitle {
+        font-family: 'Inter', sans-serif;
+        font-size: 1.125rem;
+        color: #64748b;
+        margin: 0;
+        font-weight: 400;
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem 1.75rem;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--card-gradient);
+        transition: height 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card:hover::before {
+        height: 6px;
+    }
+
+    .stat-card.primary::before {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .stat-card.danger::before {
+        background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+    }
+
+    .stat-card.warning::before {
+        background: linear-gradient(135deg, #ffc107 0%, #ff6b6b 100%);
+    }
+
+    .stat-card.success::before {
+        background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+    }
+
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .stat-icon.primary {
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+    }
+
+    .stat-icon.danger {
+        background: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+    }
+
+    .stat-icon.warning {
+        background: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+    }
+
+    .stat-icon.success {
+        background: rgba(25, 135, 84, 0.1);
+        color: #198754;
+    }
+
+    .stat-number {
+        font-family: 'Clash Display', sans-serif;
+        font-size: 3rem;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-number.primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-number.danger {
+        background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-number.warning {
+        background: linear-gradient(135deg, #ffc107 0%, #ff6b6b 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-number.success {
+        background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-label {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Analytics Section */
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .analytics-card {
+        background: white;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        transition: all 0.3s ease;
+    }
+
+    .analytics-card:hover {
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+        transform: translateY(-4px);
+    }
+
+    .analytics-header {
+        padding: 1.5rem 1.75rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        background: linear-gradient(180deg, #fafbfc 0%, #ffffff 100%);
+    }
+
+    .analytics-title {
+        font-family: 'Inter', sans-serif;
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .analytics-title i {
+        color: #667eea;
+        font-size: 1.25rem;
+    }
+
+    .analytics-body {
+        padding: 1.75rem;
+    }
+
+    .analytics-description {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin-bottom: 1.5rem;
+    }
+
+    .priority-list-item {
+        padding: 1rem 1.25rem;
+        border: 1px solid rgba(148, 163, 184, 0.1);
+        border-radius: 10px;
+        margin-bottom: 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.2s ease;
+        background: white;
+    }
+
+    .priority-list-item:hover {
+        background: #f8fafc;
+        border-color: rgba(102, 126, 234, 0.2);
+        transform: translateX(4px);
+    }
+
+    .priority-list-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .priority-label {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .priority-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.875rem;
+        font-weight: 700;
+    }
+
+    .badge-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+        color: white;
+    }
+
+    .badge-warning {
+        background: linear-gradient(135deg, #ffc107 0%, #ff6b6b 100%);
+        color: white;
+    }
+
+    .badge-success {
+        background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+        color: white;
+    }
+
+    .badge-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    /* CTA Section */
+    .cta-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        border-radius: 20px;
+        padding: 3.5rem 2.5rem;
+        text-align: center;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        border: none;
+        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+    }
+
+    .cta-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+        background-size: 30px 30px;
+        animation: gridMove 20s linear infinite;
+        opacity: 0.3;
+    }
+
+    @@keyframes gridMove {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(30px, 30px); }
+    }
+
+    .cta-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .cta-title {
+        font-family: 'Clash Display', sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .cta-description {
+        font-family: 'Inter', sans-serif;
+        font-size: 1.125rem;
+        margin-bottom: 2rem;
+        opacity: 0.95;
+        font-weight: 400;
+    }
+
+    .btn-cta {
+        padding: 1rem 2.5rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #667eea;
+        background: white;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-cta:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        color: #667eea;
+    }
+
+    .btn-cta i {
+        font-size: 1.25rem;
+        transition: transform 0.3s ease;
+    }
+
+    .btn-cta:hover i {
+        transform: translateX(4px);
+    }
+
+    .empty-state {
+        padding: 2rem;
+        text-align: center;
+        background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+        border-radius: 12px;
+        border: 2px dashed #0ea5e9;
+    }
+
+    .empty-state i {
+        font-size: 2.5rem;
+        color: #0ea5e9;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state-text {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        color: #0c4a6e;
+        font-weight: 500;
+        margin: 0;
+    }
+
+    @@media (max-width: 992px) {
+        .analytics-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+
+        .hero-title i {
+            font-size: 2rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+        }
+
+        .cta-title {
+            font-size: 1.5rem;
+        }
+
+        .cta-description {
+            font-size: 1rem;
+        }
+    }
+</style>
+
+<div class="dashboard-container">
+    <!-- Hero Section -->
+    <div class="dashboard-hero">
+        <h1 class="hero-title">
+            <i class="bi bi-lightning-charge-fill"></i>
+            <span>AI-Powered Client Manager</span>
+        </h1>
+        <p class="hero-subtitle">Intelligent insights and analytics at your fingertips</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card primary">
+            <div class="stat-header">
+                <div class="stat-icon primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+            <div class="stat-number primary">@Model.TotalClients</div>
+            <div class="stat-label">
+                <i class="bi bi-dot"></i>
+                <span>Total Clients</span>
+            </div>
+        </div>
+
+        <div class="stat-card danger">
+            <div class="stat-header">
+                <div class="stat-icon danger">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+            </div>
+            <div class="stat-number danger">@Model.HighPriorityClients</div>
+            <div class="stat-label">
+                <i class="bi bi-dot"></i>
+                <span>High Priority</span>
+            </div>
+        </div>
+
+        <div class="stat-card warning">
+            <div class="stat-header">
+                <div class="stat-icon warning">
+                    <i class="bi bi-dash-circle-fill"></i>
+                </div>
+            </div>
+            <div class="stat-number warning">@Model.MediumPriorityClients</div>
+            <div class="stat-label">
+                <i class="bi bi-dot"></i>
+                <span>Medium Priority</span>
+            </div>
+        </div>
+
+        <div class="stat-card success">
+            <div class="stat-header">
+                <div class="stat-icon success">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+            </div>
+            <div class="stat-number success">@Model.LowPriorityClients</div>
+            <div class="stat-label">
+                <i class="bi bi-dot"></i>
+                <span>Low Priority</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Section -->
+    <div class="analytics-grid">
+        <!-- Priority Breakdown -->
+        <div class="analytics-card">
+            <div class="analytics-header">
+                <h2 class="analytics-title">
+                    <i class="bi bi-pie-chart-fill"></i>
+                    <span>Priority Breakdown</span>
+                </h2>
+            </div>
+            <div class="analytics-body">
+                <p class="analytics-description">Distribution of clients by priority level</p>
+                
+                <div class="priority-list-item">
+                    <div class="priority-label">
+                        <i class="bi bi-exclamation-circle-fill" style="color: #dc3545; font-size: 1.25rem;"></i>
+                        <strong>High Priority</strong>
+                    </div>
+                    <span class="priority-badge badge-danger">@Model.HighPriorityClients</span>
+                </div>
+
+                <div class="priority-list-item">
+                    <div class="priority-label">
+                        <i class="bi bi-dash-circle-fill" style="color: #ffc107; font-size: 1.25rem;"></i>
+                        <strong>Medium Priority</strong>
+                    </div>
+                    <span class="priority-badge badge-warning">@Model.MediumPriorityClients</span>
+                </div>
+
+                <div class="priority-list-item">
+                    <div class="priority-label">
+                        <i class="bi bi-check-circle-fill" style="color: #198754; font-size: 1.25rem;"></i>
+                        <strong>Low Priority</strong>
+                    </div>
+                    <span class="priority-badge badge-success">@Model.LowPriorityClients</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clients by Company -->
+        <div class="analytics-card">
+            <div class="analytics-header">
+                <h2 class="analytics-title">
+                    <i class="bi bi-building"></i>
+                    <span>Top Companies</span>
+                </h2>
+            </div>
+            <div class="analytics-body">
+                <p class="analytics-description">Clients grouped by company affiliation</p>
+                
+                @if (Model.CompanyClientCounts != null && Model.CompanyClientCounts.Any())
+                {
+                    @foreach (var item in Model.CompanyClientCounts.OrderByDescending(x => x.Value).Take(5))
+                    {
+                        <div class="priority-list-item">
+                            <div class="priority-label">
+                                <i class="bi bi-briefcase-fill" style="color: #667eea; font-size: 1.25rem;"></i>
+                                <strong>@item.Key</strong>
+                            </div>
+                            <span class="priority-badge badge-primary">@item.Value</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p class="empty-state-text">No company data available. Add clients to see analytics!</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="cta-card">
+        <div class="cta-content">
+            <h2 class="cta-title">
+                <i class="bi bi-rocket-takeoff-fill"></i>
+                <span>Ready to Manage Your Clients?</span>
+            </h2>
+            <p class="cta-description">
+                Start adding clients and unlock powerful AI-driven insights to grow your business
+            </p>
+            <a asp-page="/Clients/Index" class="btn-cta">
+                <span>Go to Client Management</span>
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>

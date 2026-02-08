@@ -1,0 +1,592 @@
+@page "{id?}"
+@model ClientManagerApp.Pages.Clients.AnalyzeModel
+@{
+    ViewData["Title"] = "AI Analysis";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+    .analyze-container {
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Header */
+    .analyze-header {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .analyze-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .header-title-section h1 {
+        font-family: 'Clash Display', sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0 0 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        letter-spacing: -0.02em;
+    }
+
+    .header-title-section h1 i {
+        color: #667eea;
+        font-size: 2rem;
+    }
+
+    .header-subtitle {
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+        color: #64748b;
+        margin: 0;
+    }
+
+    .btn-back {
+        padding: 0.75rem 1.5rem;
+        font-family: 'Inter', sans-serif;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #1e293b;
+        background: white;
+        border: 2px solid rgba(148, 163, 184, 0.3);
+        border-radius: 12px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-back:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+        transform: translateY(-2px);
+        color: #1e293b;
+    }
+
+    /* Alert */
+    .alert-custom {
+        border: none;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        animation: slideIn 0.4s ease-out;
+    }
+
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .alert-custom.success {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        border-left: 4px solid #10b981;
+    }
+
+    .alert-custom.danger {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        border-left: 4px solid #ef4444;
+    }
+
+    .alert-custom i {
+        font-size: 1.5rem;
+    }
+
+    .alert-custom.success i {
+        color: #059669;
+    }
+
+    .alert-custom.danger i {
+        color: #dc2626;
+    }
+
+    .alert-text {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: #1e293b;
+    }
+
+    /* Analysis Grid */
+    .analysis-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .analysis-card {
+        background: white;
+        border-radius: 20px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        transition: all 0.3s ease;
+    }
+
+    .analysis-card:hover {
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+        transform: translateY(-4px);
+    }
+
+    .card-header-custom {
+        padding: 1.5rem 1.75rem;
+        background: linear-gradient(180deg, #fafbfc 0%, #ffffff 100%);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .card-title {
+        font-family: 'Inter', sans-serif;
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .card-title i {
+        color: #667eea;
+        font-size: 1.25rem;
+    }
+
+    .card-body-custom {
+        padding: 1.75rem;
+    }
+
+    .info-section {
+        margin-bottom: 1.5rem;
+    }
+
+    .info-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-label {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.75rem;
+    }
+
+    .priority-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+        border-radius: 12px;
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        color: white;
+    }
+
+    .priority-badge.high {
+        background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+        box-shadow: 0 8px 20px rgba(220, 53, 69, 0.3);
+    }
+
+    .priority-badge.medium {
+        background: linear-gradient(135deg, #ffc107 0%, #ff6b6b 100%);
+        box-shadow: 0 8px 20px rgba(255, 193, 7, 0.3);
+    }
+
+    .priority-badge.low {
+        background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+        box-shadow: 0 8px 20px rgba(25, 135, 84, 0.3);
+    }
+
+    .summary-box {
+        padding: 1.25rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border-left: 4px solid #667eea;
+        border-radius: 12px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        line-height: 1.7;
+        color: #475569;
+    }
+
+    .summary-box.empty {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border-left-color: #f59e0b;
+        font-style: italic;
+        color: #92400e;
+    }
+
+    .keywords-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .keyword-badge {
+        padding: 0.5rem 1rem;
+        background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+        color: #4338ca;
+        border-radius: 20px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.875rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+
+    .content-preview {
+        background: #1e293b;
+        color: #e2e8f0;
+        padding: 1.25rem;
+        border-radius: 12px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.85rem;
+        line-height: 1.6;
+        max-height: 300px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+
+    .content-preview::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .content-preview::-webkit-scrollbar-track {
+        background: #0f172a;
+        border-radius: 4px;
+    }
+
+    .content-preview::-webkit-scrollbar-thumb {
+        background: #475569;
+        border-radius: 4px;
+    }
+
+    .warning-box {
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border: 2px solid #f59e0b;
+        border-radius: 12px;
+        margin-top: 1.5rem;
+    }
+
+    .warning-title {
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        color: #92400e;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .warning-text {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.875rem;
+        color: #92400e;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    /* Action Card */
+    .action-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        padding: 3rem 2.5rem;
+        text-align: center;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        border: none;
+        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+    }
+
+    .action-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+        background-size: 30px 30px;
+        animation: gridMove 20s linear infinite;
+        opacity: 0.3;
+    }
+
+    @@keyframes gridMove {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(30px, 30px); }
+    }
+
+    .action-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .btn-analyze {
+        padding: 1.125rem 3rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #667eea;
+        background: white;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-analyze:hover:not(:disabled) {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-analyze:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .btn-analyze i {
+        font-size: 1.5rem;
+        transition: transform 0.3s ease;
+    }
+
+    .btn-analyze:hover:not(:disabled) i {
+        transform: scale(1.1);
+    }
+
+    .disabled-message {
+        margin-top: 1.5rem;
+        padding: 1rem 1.5rem;
+        background: rgba(239, 68, 68, 0.2);
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    @@media (max-width: 992px) {
+        .analysis-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .header-content {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .analyze-header {
+            padding: 2rem 1.5rem;
+        }
+
+        .header-title-section h1 {
+            font-size: 1.5rem;
+        }
+
+        .card-body-custom {
+            padding: 1.25rem;
+        }
+
+        .action-card {
+            padding: 2rem 1.5rem;
+        }
+    }
+</style>
+
+<div class="analyze-container">
+    <!-- Header -->
+    <div class="analyze-header">
+        <div class="header-content">
+            <div class="header-title-section">
+                <h1>
+                    <i class="bi bi-robot"></i>
+                    <span>AI Analysis: @Model.Client.Name</span>
+                </h1>
+                <p class="header-subtitle">Advanced AI analysis of client notes and CV content</p>
+            </div>
+            <a asp-page="./Details" asp-route-id="@Model.Client.Id" class="btn-back">
+                <i class="bi bi-arrow-left"></i>
+                <span>Back to Details</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Status Alert -->
+    @if (!string.IsNullOrEmpty(Model.StatusMessage))
+    {
+        var isSuccess = Model.StatusMessage.StartsWith("Success");
+        var alertClass = isSuccess ? "success" : "danger";
+        var alertIcon = isSuccess ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill";
+        
+        <div class="alert-custom @alertClass">
+            <i class="bi @alertIcon"></i>
+            <div class="alert-text">@Model.StatusMessage</div>
+        </div>
+    }
+
+    <!-- Analysis Grid -->
+    <div class="analysis-grid">
+        <!-- Current Results Card -->
+        <div class="analysis-card">
+            <div class="card-header-custom">
+                <h2 class="card-title">
+                    <i class="bi bi-clipboard-data"></i>
+                    <span>Current Analysis Results</span>
+                </h2>
+            </div>
+            <div class="card-body-custom">
+                <!-- Priority -->
+                <div class="info-section">
+                    <div class="info-label">Priority Level</div>
+                    @{
+                        var priorityClass = Model.Client.Priority == "High" ? "high" : 
+                                          Model.Client.Priority == "Medium" ? "medium" : "low";
+                    }
+                    <div class="priority-badge @priorityClass">
+                        <i class="bi bi-@(Model.Client.Priority == "High" ? "exclamation-circle-fill" : 
+                                         Model.Client.Priority == "Medium" ? "dash-circle-fill" : 
+                                         "check-circle-fill")"></i>
+                        <span>@Model.Client.Priority</span>
+                    </div>
+                </div>
+
+                <!-- Summary -->
+                <div class="info-section">
+                    <div class="info-label">AI-Generated Summary</div>
+                    @if (!string.IsNullOrEmpty(Model.Client.Summary))
+                    {
+                        <div class="summary-box">@Model.Client.Summary</div>
+                    }
+                    else
+                    {
+                        <div class="summary-box empty">No summary available yet</div>
+                    }
+                </div>
+
+                <!-- Keywords -->
+                <div class="info-section">
+                    <div class="info-label">Extracted Keywords</div>
+                    @if (!string.IsNullOrEmpty(Model.Client.Keywords))
+                    {
+                        <div class="keywords-container">
+                            @foreach (var keyword in Model.Client.Keywords.Split(','))
+                            {
+                                <span class="keyword-badge">
+                                    <i class="bi bi-tag-fill"></i>
+                                    @keyword.Trim()
+                                </span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="summary-box empty">No keywords available yet</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Content for Analysis Card -->
+        <div class="analysis-card">
+            <div class="card-header-custom">
+                <h2 class="card-title">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Content for Analysis</span>
+                </h2>
+            </div>
+            <div class="card-body-custom">
+                <div class="info-label">Source Content</div>
+                <div class="content-preview">@Model.Client.Notes</div>
+
+                <div class="warning-box">
+                    <div class="warning-title">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <span>Important Notice</span>
+                    </div>
+                    <p class="warning-text">
+                        Running a new analysis will overwrite the current priority, summary, and keywords. 
+                        This action uses OpenAI API credits.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Card -->
+    <div class="action-card">
+        <div class="action-content">
+            <form method="post" asp-page-handler="Analyze">
+                <input type="hidden" asp-for="Client.Id" />
+                <button type="submit" class="btn-analyze" @(string.IsNullOrWhiteSpace(Model.Client.Notes) ? "disabled" : "")>
+                    <i class="bi bi-robot"></i>
+                    <span>Run AI Analysis Now</span>
+                </button>
+                @if (string.IsNullOrWhiteSpace(Model.Client.Notes))
+                {
+                    <div class="disabled-message">
+                        <i class="bi bi-exclamation-circle"></i>
+                        <span>Cannot run analysis: Notes/CV content is empty</span>
+                    </div>
+                }
+            </form>
+        </div>
+    </div>
+</div>

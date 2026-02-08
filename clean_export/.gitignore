@@ -1,0 +1,9 @@
+bin/  
+obj/  
+.vs/  
+*.user  
+*.suo  
+wwwroot/uploads/  
+*.db  
+*.log  
+node_modules/ 
